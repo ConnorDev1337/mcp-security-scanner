@@ -362,6 +362,16 @@ In CI the pattern is always the same: `mcp-tools.json` and `mcp-pins.json` commi
 configuration, `--frozen-pins` so the pipeline never approves anything on its own, and
 `--fail-on` as the threshold.
 
+### GitHub Actions
+
+Template: [`examples/github-actions.yml`](examples/github-actions.yml). The job fails on findings of
+high severity or above and keeps the JSON report and the SARIF file as artifacts.
+
+```yaml
+- run: pip install "mcp-security-scanner @ git+https://github.com/ConnorDev1337/mcp-security-scanner.git@COMMIT_SHA"
+- run: mcp-scanner scan .mcp.json --tools mcp-tools.json --pins mcp-pins.json --frozen-pins --json mcp-scanner.json --fail-on high
+```
+
 ### GitHub Code Scanning
 
 The SARIF output lists every rule with `security-severity` (GitHub ranks them as
