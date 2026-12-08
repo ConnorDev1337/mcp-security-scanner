@@ -2,7 +2,7 @@
 
 A **defensive** scanner for [MCP (Model Context Protocol)](https://modelcontextprotocol.io) servers. It analyzes MCP client configuration and the tools, prompts and resources that servers expose, and flags risks **before** you connect them to an agent: hidden instructions for the model (*tool poisoning*), invisible Unicode characters, excessive permissions, resources that publish credentials, plaintext secrets, and silent changes to definitions you already approved (*rug pull*).
 
-- No runtime dependencies (standard library only, Python ≥ 3.11).
+- No runtime dependencies (standard library only, Python >= 3.11).
 - **Executes nothing** by default: it only reads JSON/JSONC/TOML files.
 - Console table, JSON and SARIF 2.1.0 output for GitHub Code Scanning.
 
@@ -253,7 +253,7 @@ The committed dump holds masked definitions while live introspection sees the se
 
 Every file the scanner writes (pin file, dump, `-o`, `--json`, `--sarif`, and redirected standard output) uses LF line endings on every platform, so committed files do not change between operating systems.
 
-Exit codes: `0` no findings at or above the threshold · `1` findings at or above the threshold · `2` usage error or an input (config, manifest, pin file) could not be read.
+Exit codes: `0` no findings at or above the threshold, `1` findings at or above the threshold, `2` usage error or an input (config, manifest, pin file) could not be read.
 
 The JSON report (`schema: mcp-security-scanner/report/v1`) includes a summary by severity and by kind (tools, prompts, resources, resource templates), servers (with masked arguments and URLs and only the *names* of environment variables), inventories (`null` for kinds that were not collected), findings with `server`/`tool`/`prompt`/`resource`, location (`path`, `line`, `column`, JSON Pointer), remediation and fingerprint.
 
@@ -369,9 +369,7 @@ HYPOTHESIS_PROFILE=fuzz pytest tests/test_fuzz_*.py   # long property-based run
 
 The property-based tests (`tests/test_fuzz_*.py`, [Hypothesis](https://hypothesis.works/)) run with a small deterministic profile (`ci`) by default. The `fuzz` profile, selected with `HYPOTHESIS_PROFILE=fuzz` or `pytest --hypothesis-profile=fuzz`, tries many more random examples; a failure prints the shrunk input and a `@reproduce_failure` blob to replay it. Every bug found this way gets a regular regression test with the minimal example.
 
-CI:
-
-- **GitHub Actions** (`.github/workflows/ci.yml`): lint, tests and a self-scan of the examples, with a Linux/Windows/macOS matrix. Actions are pinned by SHA and Dependabot keeps them up to date.
+CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs ruff, the tests on Python 3.11/3.12/3.13 on Linux, Windows and macOS (minimum coverage 85 %) and an end-to-end *self-scan* of the examples that checks exit codes and keeps SARIF/JSON as artifacts. Actions are pinned by SHA and Dependabot keeps them up to date.
 
 The tests use their own cases: known attacks (*tool poisoning* with `<IMPORTANT>`, *shadowing* of `send_email`, *ASCII smuggling* with Unicode tags, variation selectors, base64, Trojan Source, ANSI, poisoned prompts and resources that publish credentials), real legitimate descriptions to measure false positives, and a fake MCP server over stdio (tools only, or with paginated prompts and resources, failing or hanging listings) and one over HTTP (JSON and SSE) for introspection. Test tokens are generated at run time so the repository contains no strings shaped like real credentials.
 
@@ -388,7 +386,7 @@ src/mcp_scanner/
   rules/            catalog, poisoning, unicode, config, capabilities, resources, secrets
   reporters/        table, json_report, sarif
 tests/              pytest + fixtures (configs, tools, fake MCP server, SARIF schema)
-examples/           sample configuration and tools + CI templates (GitHub)
+examples/           sample configuration and tools + CI templates (GitHub Actions)
 ```
 
 ## License
